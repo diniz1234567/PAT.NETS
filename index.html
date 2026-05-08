@@ -1,0 +1,3277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAT.NETS — Mobilidade Sustentável | UNIFEOB Grupo 08</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,400&display=swap" rel="stylesheet">
+
+<style>
+/* ===== VARIÁVEIS E RESET ===== */
+:root {
+  --verde-escuro: #1a3a2a;
+  --verde: #2d6a4f;
+  --verde-medio: #40916c;
+  --verde-claro: #74c69d;
+  --verde-palido: #b7e4c7;
+  --sol: #f4a823;
+  --sol-claro: #ffd166;
+  --azul: #1a6b8a;
+  --azul-claro: #48cae4;
+  --creme: #faf7f2;
+  --branco: #ffffff;
+  --cinza-escuro: #1c1c1c;
+  --cinza: #4a4a4a;
+  --cinza-claro: #8a8a8a;
+  --linha: #e8e2d9;
+}
+
+/* RESET CRÍTICO MOBILE */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--creme);
+  color: var(--cinza-escuro);
+  overflow-x: hidden;
+  line-height: 1.6;
+  max-width: 100vw;
+  -webkit-font-smoothing: antialiased;
+  touch-action: pan-y;
+}
+img, video, iframe { max-width: 100%; height: auto; display: block; }
+
+/* ===== BARRA DE PROGRESSO ===== */
+#progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  width: 0%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--verde-medio), var(--sol));
+  z-index: 9999;
+  transition: width 0.1s;
+}
+
+/* ===== NAVEGAÇÃO ===== */
+nav {
+  position: fixed;
+  top: 3px; left: 0; right: 0;
+  z-index: 1000;
+  background: rgba(250,247,242,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--linha);
+  transition: box-shadow 0.3s;
+}
+
+nav.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,0.08); }
+
+.nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.nav-logo-icon {
+  width: 36px; height: 36px;
+  background: var(--verde);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+
+.nav-logo-text {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--verde-escuro);
+  line-height: 1.1;
+}
+
+.nav-logo-sub {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--cinza-claro);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  display: block;
+  letter-spacing: 0.05em;
+}
+
+.nav-links {
+  display: flex;
+  list-style: none;
+  gap: 4px;
+  align-items: center;
+}
+
+.nav-links a {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cinza);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.nav-links a:hover {
+  color: var(--verde);
+  background: rgba(45,106,79,0.08);
+}
+
+.nav-cta {
+  background: var(--verde) !important;
+  color: white !important;
+  padding: 8px 16px !important;
+  border-radius: 8px !important;
+}
+
+.nav-cta:hover { background: var(--verde-escuro) !important; }
+
+/* ===== HERO ===== */
+#home {
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding-top: 64px;
+  position: relative;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.hero-bg {
+  position: absolute; inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 60% at 80% 40%, rgba(116,198,157,0.15) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 20% 70%, rgba(244,168,35,0.08) 0%, transparent 60%),
+    linear-gradient(180deg, var(--creme) 0%, rgba(250,247,242,0.8) 100%);
+}
+
+/* Círculos decorativos animados */
+.hero-circle {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid;
+  animation: circleRotate linear infinite;
+  pointer-events: none;
+}
+
+.hero-circle:nth-child(1) {
+  width: 600px; height: 600px;
+  top: -150px; right: -150px;
+  border-color: rgba(45,106,79,0.07);
+  animation-duration: 60s;
+}
+
+.hero-circle:nth-child(2) {
+  width: 400px; height: 400px;
+  top: -50px; right: -50px;
+  border-color: rgba(244,168,35,0.08);
+  animation-duration: 40s;
+  animation-direction: reverse;
+}
+
+.hero-circle:nth-child(3) {
+  width: 200px; height: 200px;
+  top: 50px; right: 50px;
+  border-color: rgba(116,198,157,0.15);
+  animation-duration: 25s;
+}
+
+@keyframes circleRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.hero-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 80px 32px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(45,106,79,0.1);
+  border: 1px solid rgba(45,106,79,0.2);
+  color: var(--verde);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 100px;
+  margin-bottom: 28px;
+  letter-spacing: 0.03em;
+}
+
+.hero-badge::before {
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--verde-claro);
+  border-radius: 50%;
+  animation: blink 2s ease infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+h1.hero-title {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(40px, 4.5vw, 64px);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--verde-escuro);
+  margin-bottom: 20px;
+}
+
+h1.hero-title em {
+  font-style: italic;
+  color: var(--verde-medio);
+}
+
+.hero-desc {
+  font-size: 17px;
+  color: var(--cinza);
+  line-height: 1.7;
+  margin-bottom: 36px;
+  max-width: 480px;
+}
+
+.hero-btns {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  background: var(--verde);
+  color: white;
+  padding: 14px 28px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.25s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: var(--verde-escuro);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(45,106,79,0.25);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--verde);
+  padding: 14px 28px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 2px solid var(--verde);
+  transition: all 0.25s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-secondary:hover {
+  background: var(--verde);
+  color: white;
+  transform: translateY(-2px);
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 48px;
+  padding-top: 40px;
+  border-top: 1px solid var(--linha);
+}
+
+.hero-stat-num {
+  font-family: 'Fraunces', serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--verde-medio);
+  display: block;
+}
+
+.hero-stat-label {
+  font-size: 12px;
+  color: var(--cinza-claro);
+  display: block;
+  margin-top: 2px;
+}
+
+/* Ilustração PAT.NETS */
+.hero-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hub-illustration {
+  width: 100%;
+  max-width: 480px;
+  background: white;
+  border-radius: 20px;
+  border: 1px solid var(--linha);
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+}
+
+.hub-top {
+  background: linear-gradient(135deg, var(--verde-escuro) 0%, var(--verde) 100%);
+  padding: 32px;
+  text-align: center;
+  position: relative;
+}
+
+.hub-sun {
+  font-size: 64px;
+  display: block;
+  animation: float 3s ease-in-out infinite;
+  margin-bottom: 12px;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.hub-top-title {
+  color: white;
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.hub-top-sub {
+  color: rgba(255,255,255,0.7);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.hub-panels {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.panel-cell {
+  width: 18px; height: 14px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 2px;
+  border: 1px solid rgba(255,255,255,0.2);
+  transition: background 0.3s;
+}
+
+.panel-cell.active { background: rgba(244,168,35,0.6); }
+
+.hub-body {
+  padding: 24px;
+}
+
+.hub-metric-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.hub-metric {
+  background: var(--creme);
+  border-radius: 10px;
+  padding: 14px;
+  border: 1px solid var(--linha);
+}
+
+.hub-metric-val {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--verde-medio);
+  display: block;
+}
+
+.hub-metric-label {
+  font-size: 11px;
+  color: var(--cinza-claro);
+  display: block;
+  margin-top: 2px;
+}
+
+.hub-scooters {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.scooter-slot {
+  flex-shrink: 0;
+  width: 44px; height: 44px;
+  border-radius: 8px;
+  border: 2px solid;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  transition: transform 0.2s;
+}
+
+.scooter-slot:hover { transform: scale(1.1); }
+.scooter-slot.disponivel { border-color: var(--verde-claro); background: rgba(116,198,157,0.1); }
+.scooter-slot.carregando { border-color: var(--sol); background: rgba(244,168,35,0.1); }
+.scooter-slot.manutencao { border-color: var(--cinza-claro); background: rgba(138,138,138,0.1); }
+
+/* ===== SEÇÕES GERAIS ===== */
+section { padding: 100px 0; }
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 64px;
+}
+
+.section-tag {
+  display: inline-block;
+  background: rgba(45,106,79,0.08);
+  color: var(--verde);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 6px 16px;
+  border-radius: 100px;
+  margin-bottom: 16px;
+}
+
+h2.section-title {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(30px, 3.5vw, 48px);
+  font-weight: 700;
+  color: var(--verde-escuro);
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+
+.section-desc {
+  font-size: 17px;
+  color: var(--cinza);
+  max-width: 560px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* ===== SOBRE O PROJETO ===== */
+#sobre { background: white; }
+
+.sobre-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+
+.sobre-content h2 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 700;
+  color: var(--verde-escuro);
+  line-height: 1.2;
+  margin-bottom: 20px;
+}
+
+.sobre-content p {
+  color: var(--cinza);
+  font-size: 16px;
+  line-height: 1.75;
+  margin-bottom: 20px;
+}
+
+.sobre-objetivos {
+  margin-top: 32px;
+}
+
+.sobre-objetivos h4 {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cinza-claro);
+  margin-bottom: 16px;
+}
+
+.objetivo-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.objetivo-icon {
+  width: 32px; height: 32px;
+  background: rgba(45,106,79,0.1);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.objetivo-text {
+  font-size: 14px;
+  color: var(--cinza);
+  line-height: 1.6;
+}
+
+.sobre-visual {
+  position: relative;
+}
+
+.info-card {
+  background: var(--creme);
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+  padding: 28px;
+  margin-bottom: 16px;
+  transition: all 0.3s;
+  cursor: default;
+}
+
+.info-card:hover {
+  border-color: var(--verde-claro);
+  box-shadow: 0 8px 32px rgba(45,106,79,0.08);
+  transform: translateX(6px);
+}
+
+.info-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.info-card-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  background: var(--verde);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+
+.info-card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--verde-escuro);
+}
+
+.info-card-body {
+  font-size: 13px;
+  color: var(--cinza);
+  line-height: 1.6;
+}
+
+/* ===== PAT.NETS ===== */
+#hub {
+  background: var(--verde-escuro);
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+#hub::before {
+  content: '';
+  position: absolute;
+  top: -200px; right: -200px;
+  width: 600px; height: 600px;
+  background: radial-gradient(ellipse, rgba(244,168,35,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+#hub .section-tag {
+  background: rgba(255,255,255,0.1);
+  color: var(--verde-palido);
+}
+
+#hub h2.section-title { color: white; }
+#hub .section-desc { color: rgba(255,255,255,0.65); }
+
+.hub-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 64px;
+  align-items: start;
+}
+
+.hub-specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.spec-box {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.3s;
+}
+
+.spec-box:hover {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(116,198,157,0.3);
+}
+
+.spec-box-icon { font-size: 24px; margin-bottom: 10px; display: block; }
+
+.spec-box-val {
+  font-family: 'Fraunces', serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--verde-claro);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.spec-box-label {
+  font-size: 12px;
+  color: rgba(255,255,255,0.5);
+}
+
+.hub-desc {
+  color: rgba(255,255,255,0.75);
+  font-size: 16px;
+  line-height: 1.75;
+  margin-bottom: 20px;
+}
+
+.hub-features {
+  margin-top: 32px;
+}
+
+.hub-feature {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.hub-feature:last-child { border-bottom: none; }
+
+.hub-feature-dot {
+  width: 8px; height: 8px;
+  background: var(--verde-claro);
+  border-radius: 50%;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+.hub-feature-text { color: rgba(255,255,255,0.75); font-size: 14px; line-height: 1.6; }
+.hub-feature-text strong { color: white; }
+
+/* Diagrama Painéis */
+.painel-diagram {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  padding: 28px;
+}
+
+.painel-diagram-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.paineis-grid {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  gap: 4px;
+  margin-bottom: 20px;
+}
+
+.painel-cell {
+  aspect-ratio: 0.5;
+  border-radius: 3px;
+  background: rgba(244,168,35,0.4);
+  border: 1px solid rgba(244,168,35,0.6);
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.painel-cell:hover {
+  background: rgba(244,168,35,0.8);
+  transform: scale(1.1);
+}
+
+.painel-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+.painel-info-item { text-align: center; }
+
+.painel-info-val {
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--sol);
+  display: block;
+}
+
+.painel-info-label {
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+}
+
+/* LED Status */
+.led-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  background: rgba(255,255,255,0.04);
+  padding: 12px 16px;
+  border-radius: 8px;
+}
+
+.led-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: ledPulse 1.5s ease infinite;
+}
+
+.led-dot.verde { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+.led-dot.amarelo { background: var(--sol); box-shadow: 0 0 8px var(--sol); animation-delay: 0.5s; }
+.led-dot.cinza { background: #6b7280; box-shadow: 0 0 6px #6b7280; animation: none; }
+
+@keyframes ledPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.led-text { font-size: 12px; color: rgba(255,255,255,0.6); }
+
+/* ===== PATINETES ===== */
+#patinetes { background: var(--creme); }
+
+.patinetes-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 60px;
+}
+
+.pat-card {
+  background: white;
+  border-radius: 16px;
+  padding: 28px 24px;
+  border: 1px solid var(--linha);
+  text-align: center;
+  transition: all 0.3s;
+  cursor: default;
+}
+
+.pat-card:hover {
+  border-color: var(--verde-claro);
+  box-shadow: 0 12px 40px rgba(45,106,79,0.1);
+  transform: translateY(-4px);
+}
+
+.pat-card-icon { font-size: 40px; margin-bottom: 16px; display: block; }
+
+.pat-card-val {
+  font-family: 'Fraunces', serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--verde-medio);
+  display: block;
+}
+
+.pat-card-unit { font-size: 14px; color: var(--cinza-claro); }
+
+.pat-card-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cinza);
+  margin-top: 8px;
+  display: block;
+}
+
+.pat-card-desc {
+  font-size: 12px;
+  color: var(--cinza-claro);
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+.patinetes-info {
+  background: white;
+  border-radius: 20px;
+  border: 1px solid var(--linha);
+  padding: 40px;
+}
+
+.pat-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.pat-info-text h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--verde-escuro);
+  margin-bottom: 16px;
+}
+
+.pat-info-text p {
+  color: var(--cinza);
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+
+.pat-regras {
+  background: rgba(45,106,79,0.05);
+  border-left: 3px solid var(--verde);
+  border-radius: 0 8px 8px 0;
+  padding: 16px 20px;
+  margin-top: 20px;
+}
+
+.pat-regras h4 {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--verde);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.pat-regra {
+  font-size: 13px;
+  color: var(--cinza);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pat-regra::before { content: '→'; color: var(--verde-medio); font-weight: 700; }
+
+/* Estações */
+.estacoes-visual {
+  background: var(--creme);
+  border-radius: 12px;
+  border: 1px solid var(--linha);
+  padding: 24px;
+}
+
+.estacao-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cinza-claro);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 16px;
+}
+
+.estacao-slot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  background: white;
+  border: 1px solid var(--linha);
+}
+
+.estacao-slot-icon { font-size: 20px; }
+
+.estacao-slot-info { flex: 1; }
+
+.estacao-slot-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cinza-escuro);
+}
+
+.estacao-slot-count { font-size: 11px; color: var(--cinza-claro); }
+
+.estacao-slot-status {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 100px;
+}
+
+.status-ok { background: rgba(116,198,157,0.15); color: var(--verde); }
+.status-lotada { background: rgba(239,68,68,0.1); color: #dc2626; }
+
+/* ===== FUNCIONAMENTO ===== */
+#funcionamento {
+  background: white;
+}
+
+.steps-container {
+  display: flex;
+  gap: 0;
+  position: relative;
+}
+
+.steps-line {
+  position: absolute;
+  top: 28px;
+  left: 28px;
+  right: 28px;
+  height: 2px;
+  background: var(--linha);
+  z-index: 0;
+}
+
+.steps-line-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--verde), var(--verde-claro));
+  width: 0%;
+  transition: width 1.5s ease;
+}
+
+.step-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  padding: 0 16px;
+}
+
+.step-num {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: white;
+  border: 2px solid var(--linha);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  margin-bottom: 20px;
+  transition: all 0.4s;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+.step-item.active .step-num {
+  background: var(--verde);
+  border-color: var(--verde);
+  box-shadow: 0 4px 20px rgba(45,106,79,0.3);
+  transform: scale(1.1);
+}
+
+.step-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--verde-escuro);
+  margin-bottom: 8px;
+}
+
+.step-desc {
+  font-size: 13px;
+  color: var(--cinza-claro);
+  line-height: 1.6;
+}
+
+
+/* ===== ENGENHARIA ===== */
+#engenharia { background: white; }
+
+.eng-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 48px;
+}
+
+.eng-card {
+  background: var(--creme);
+  border-radius: 16px;
+  padding: 28px;
+  border: 1px solid var(--linha);
+  transition: all 0.3s;
+}
+
+.eng-card:hover {
+  border-color: var(--verde-claro);
+  box-shadow: 0 8px 32px rgba(45,106,79,0.08);
+  transform: translateY(-4px);
+}
+
+.eng-card-icon {
+  font-size: 36px;
+  display: block;
+  margin-bottom: 16px;
+}
+
+.eng-card-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--verde-escuro);
+  margin-bottom: 10px;
+}
+
+.eng-card-text {
+  font-size: 13px;
+  color: var(--cinza);
+  line-height: 1.7;
+}
+
+.eng-tech-tag {
+  display: inline-block;
+  margin-top: 12px;
+  background: rgba(45,106,79,0.08);
+  color: var(--verde);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 100px;
+}
+
+/* Tabela técnica */
+.eng-table-wrap {
+  margin-top: 48px;
+  background: var(--creme);
+  border-radius: 16px;
+  border: 1px solid var(--linha);
+  overflow: hidden;
+}
+
+.eng-table-header {
+  background: var(--verde-escuro);
+  color: white;
+  padding: 20px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.eng-table-header h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.eng-table-badge {
+  font-size: 11px;
+  background: rgba(255,255,255,0.1);
+  color: var(--verde-palido);
+  padding: 4px 12px;
+  border-radius: 100px;
+  letter-spacing: 0.05em;
+}
+
+table.tech-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+table.tech-table th {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cinza-claro);
+  padding: 14px 20px;
+  text-align: left;
+  border-bottom: 2px solid var(--linha);
+  background: white;
+}
+
+table.tech-table td {
+  font-size: 14px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--linha);
+  color: var(--cinza);
+}
+
+table.tech-table td:first-child { font-weight: 600; color: var(--cinza-escuro); }
+table.tech-table td.verde { color: var(--verde); font-weight: 600; }
+table.tech-table tr:last-child td { border-bottom: none; }
+table.tech-table tr:hover td { background: rgba(45,106,79,0.03); }
+
+/* ===== SUSTENTABILIDADE ===== */
+#sustentabilidade {
+  background: linear-gradient(135deg, #0f2e1d 0%, #1a4a30 50%, #1a3a2a 100%);
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+#sustentabilidade::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(116,198,157,0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+#sustentabilidade .section-tag {
+  background: rgba(116,198,157,0.15);
+  color: var(--verde-palido);
+}
+
+#sustentabilidade h2.section-title { color: white; }
+#sustentabilidade .section-desc { color: rgba(255,255,255,0.6); }
+
+.sustent-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin-top: 16px;
+}
+
+.sustent-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 28px;
+  transition: all 0.3s;
+}
+
+.sustent-card:hover {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(116,198,157,0.3);
+  transform: translateY(-4px);
+}
+
+.sustent-card-icon { font-size: 40px; display: block; margin-bottom: 16px; }
+
+.sustent-card-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--verde-palido);
+  margin-bottom: 10px;
+}
+
+.sustent-card-text {
+  font-size: 14px;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.7;
+}
+
+.sustent-card-stat {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  font-family: 'Fraunces', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--verde-claro);
+}
+
+.sustent-card-stat-label {
+  font-size: 12px;
+  color: rgba(255,255,255,0.4);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 400;
+  display: block;
+  margin-top: 2px;
+}
+
+/* ===== SISTEMA DIGITAL ===== */
+#sistema { background: white; }
+
+.sistema-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: start;
+}
+
+.sistema-features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sistema-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--linha);
+  background: var(--creme);
+  transition: all 0.3s;
+  cursor: default;
+}
+
+.sistema-feature:hover {
+  border-color: var(--verde-claro);
+  background: white;
+  transform: translateX(4px);
+}
+
+.sistema-feature-icon {
+  width: 40px; height: 40px;
+  background: rgba(45,106,79,0.1);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.sistema-feature-title { font-size: 14px; font-weight: 700; color: var(--verde-escuro); margin-bottom: 2px; }
+.sistema-feature-text { font-size: 12px; color: var(--cinza-claro); line-height: 1.5; }
+
+/* App mockup */
+.app-mockup {
+  background: #1c1c1e;
+  border-radius: 32px;
+  padding: 16px;
+  border: 8px solid #2c2c2e;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.3);
+  max-width: 280px;
+  margin: 0 auto;
+}
+
+.app-screen {
+  background: var(--creme);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.app-status-bar {
+  background: var(--verde-escuro);
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+}
+
+.app-time {
+  font-size: 10px;
+  font-weight: 700;
+  color: white;
+}
+
+.app-icons { font-size: 10px; color: white; }
+
+.app-header {
+  background: var(--verde-escuro);
+  padding: 16px;
+  text-align: center;
+}
+
+.app-header-title {
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.app-header-sub {
+  color: rgba(255,255,255,0.6);
+  font-size: 10px;
+}
+
+.app-body { padding: 16px; }
+
+.app-map-placeholder {
+  background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+  border-radius: 12px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  margin-bottom: 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.app-map-dot {
+  position: absolute;
+  width: 10px; height: 10px;
+  background: var(--verde);
+  border-radius: 50%;
+  border: 2px solid white;
+}
+
+.app-map-dot:nth-child(2) { top: 30%; left: 40%; }
+.app-map-dot:nth-child(3) { top: 60%; left: 65%; }
+.app-map-dot:nth-child(4) { top: 45%; left: 25%; }
+
+.app-slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.app-slot {
+  background: white;
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+  border: 1px solid var(--linha);
+  font-size: 18px;
+}
+
+.app-slot-label {
+  font-size: 9px;
+  color: var(--cinza-claro);
+  display: block;
+}
+
+.app-btn {
+  background: var(--verde);
+  color: white;
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ===== EQUIPE ===== */
+#equipe { background: var(--creme); }
+
+.equipe-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 48px;
+}
+
+.membro-card {
+  background: white;
+  border-radius: 16px;
+  padding: 28px 24px;
+  border: 1px solid var(--linha);
+  text-align: center;
+  transition: all 0.3s;
+}
+
+.membro-card:hover {
+  border-color: var(--verde-claro);
+  box-shadow: 0 12px 40px rgba(45,106,79,0.1);
+  transform: translateY(-4px);
+}
+
+.membro-avatar {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  margin: 0 auto 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Fraunces', serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: white;
+}
+
+.av1 { background: linear-gradient(135deg, #2d6a4f, #74c69d); }
+.av2 { background: linear-gradient(135deg, #1a6b8a, #48cae4); }
+.av3 { background: linear-gradient(135deg, #6b2fa0, #b388ff); }
+.av4 { background: linear-gradient(135deg, #c0392b, #e74c3c); }
+.av5 { background: linear-gradient(135deg, #d35400, #f39c12); }
+.av6 { background: linear-gradient(135deg, #1a3a2a, #40916c); }
+
+.membro-nome {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--verde-escuro);
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+
+.membro-ra {
+  font-size: 12px;
+  color: var(--cinza-claro);
+}
+
+.grupo-badge {
+  background: var(--verde-escuro);
+  color: white;
+  border-radius: 16px;
+  padding: 32px 40px;
+  text-align: center;
+}
+
+.grupo-badge h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.grupo-badge p {
+  color: rgba(255,255,255,0.65);
+  font-size: 15px;
+}
+
+/* ===== INFORMAÇÕES ACADÊMICAS ===== */
+#academico {
+  background: white;
+  padding: 80px 0;
+}
+
+.acad-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+}
+
+.acad-info { }
+
+.acad-info h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--verde-escuro);
+  margin-bottom: 28px;
+}
+
+.acad-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.acad-row:last-child { border-bottom: none; }
+
+.acad-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cinza-claro);
+  min-width: 100px;
+  margin-top: 1px;
+}
+
+.acad-val {
+  font-size: 15px;
+  color: var(--cinza-escuro);
+  font-weight: 500;
+}
+
+.normas-box {
+  background: var(--creme);
+  border-radius: 16px;
+  padding: 28px;
+  border: 1px solid var(--linha);
+}
+
+.normas-box h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--verde-escuro);
+  margin-bottom: 16px;
+}
+
+.norma-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linha);
+  font-size: 13px;
+}
+
+.norma-item:last-child { border-bottom: none; }
+
+.norma-tag {
+  background: var(--verde);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  letter-spacing: 0.03em;
+}
+
+.norma-desc { color: var(--cinza); }
+
+/* ===== FOOTER ===== */
+footer {
+  background: var(--cinza-escuro);
+  color: white;
+  padding: 48px 0 32px;
+}
+
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.footer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 40px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.footer-brand h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.footer-brand p {
+  color: rgba(255,255,255,0.4);
+  font-size: 13px;
+  max-width: 300px;
+  line-height: 1.6;
+}
+
+.footer-links h4 {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 16px;
+}
+
+.footer-links ul { list-style: none; }
+.footer-links li { margin-bottom: 10px; }
+
+.footer-links a {
+  color: rgba(255,255,255,0.65);
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.2s;
+}
+
+.footer-links a:hover { color: var(--verde-claro); }
+
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.footer-copy {
+  font-size: 13px;
+  color: rgba(255,255,255,0.3);
+}
+
+.footer-tag {
+  background: rgba(45,106,79,0.3);
+  color: var(--verde-claro);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 100px;
+}
+
+/* ===== ANIMAÇÕES DE ENTRADA ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ===== MENU HAMBURGUER ===== */
+.nav-hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 40px; height: 40px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 8px;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.nav-hamburger:hover { background: rgba(45,106,79,0.08); }
+.nav-hamburger span {
+  display: block;
+  width: 22px; height: 2px;
+  background: var(--verde-escuro);
+  border-radius: 2px;
+  transition: all 0.3s;
+  transform-origin: center;
+}
+.nav-hamburger.aberto span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-hamburger.aberto span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.nav-hamburger.aberto span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* Drawer mobile */
+.nav-drawer {
+  display: none;
+  position: fixed;
+  top: 67px; left: 0; right: 0;
+  background: rgba(250,247,242,0.98);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--linha);
+  z-index: 999;
+  padding: 16px 24px 24px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+  animation: drawerIn 0.25s ease;
+}
+@keyframes drawerIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.nav-drawer.aberto { display: block; }
+.nav-drawer ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+.nav-drawer ul li a {
+  display: block;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--cinza);
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.nav-drawer ul li a:hover,
+.nav-drawer ul li a:active { background: rgba(45,106,79,0.08); color: var(--verde); }
+.nav-drawer-auth { padding-top: 12px; border-top: 1px solid var(--linha); }
+
+/* ===== RESPONSIVO ===== */
+
+/* Impede overflow horizontal global */
+html, body { max-width: 100%; overflow-x: hidden; }
+* { box-sizing: border-box; }
+
+/* Círculos decorativos não causam overflow */
+.hero-circle { overflow: hidden; pointer-events: none; }
+
+@media (max-width: 1024px) {
+  .hero-inner { grid-template-columns: 1fr !important; gap: 48px !important; }
+  .hero-visual { display: none !important; }
+  .sobre-grid { grid-template-columns: 1fr !important; gap: 40px !important; }
+  .hub-grid { grid-template-columns: 1fr !important; gap: 40px !important; }
+  .sistema-layout { grid-template-columns: 1fr !important; }
+  .equipe-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  .acad-inner { grid-template-columns: 1fr !important; }
+  .footer-top { flex-direction: column !important; gap: 32px !important; }
+}
+
+@media (max-width: 768px) {
+  /* Base */
+  section { padding: 56px 0 !important; }
+  .container { padding: 0 16px !important; max-width: 100% !important; }
+  .nav-inner { padding: 0 16px !important; }
+
+  /* Nav */
+  .nav-links { display: none !important; }
+  #nav-auth { display: none !important; }
+  .nav-hamburger { display: flex !important; }
+
+  /* Hero */
+  .hero-inner { padding: 56px 16px 40px !important; grid-template-columns: 1fr !important; gap: 32px !important; }
+  h1.hero-title { font-size: clamp(30px, 8vw, 44px) !important; }
+  .hero-desc { font-size: 15px !important; max-width: 100% !important; }
+  .hero-btns { flex-direction: column !important; gap: 10px !important; }
+  .btn-primary, .btn-secondary { width: 100% !important; justify-content: center !important; padding: 14px 20px !important; }
+  .hero-stats { grid-template-columns: repeat(3,1fr) !important; gap: 8px !important; margin-top: 32px !important; padding-top: 24px !important; }
+  .hero-stat-num { font-size: 22px !important; }
+  .hero-stat-label { font-size: 10px !important; }
+  .hero-visual { display: none !important; }
+
+  /* Seção headers */
+  .section-header { margin-bottom: 32px !important; padding: 0 4px !important; }
+  h2.section-title { font-size: clamp(22px, 6vw, 34px) !important; }
+  .section-desc { font-size: 15px !important; }
+  .sobre-content h2 { font-size: clamp(20px, 5vw, 30px) !important; }
+
+  /* Grids */
+  .sobre-grid { grid-template-columns: 1fr !important; gap: 32px !important; }
+  .hub-grid { grid-template-columns: 1fr !important; gap: 32px !important; }
+  .hub-specs { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+  .patinetes-cards { grid-template-columns: 1fr 1fr !important; gap: 12px !important; }
+  .pat-info-grid { grid-template-columns: 1fr !important; }
+  .eng-grid { grid-template-columns: 1fr !important; }
+  .sustent-grid { grid-template-columns: 1fr !important; }
+  .sistema-layout { grid-template-columns: 1fr !important; }
+  .equipe-grid { grid-template-columns: 1fr 1fr !important; gap: 12px !important; }
+  .acad-inner { grid-template-columns: 1fr !important; }
+
+  /* Steps */
+  .steps-container { flex-direction: column !important; gap: 20px !important; align-items: stretch !important; }
+  .steps-line { display: none !important; }
+  .step-item { width: 100% !important; }
+
+  /* Componentes */
+  .normas-box, .acad-box { padding: 20px 16px !important; }
+  .equipe-member { padding: 20px 16px !important; }
+  .info-card { padding: 20px 16px !important; }
+  .spec-box { padding: 16px !important; }
+
+  /* Footer */
+  .footer-inner { padding: 40px 16px 20px !important; }
+  .footer-top { flex-direction: column !important; gap: 28px !important; }
+  .footer-bottom { flex-direction: column !important; text-align: center !important; gap: 8px !important; }
+
+  /* Modal login */
+  #modal-login > div { margin: 12px !important; padding: 28px 20px 28px !important; border-radius: 16px !important; max-width: calc(100vw - 24px) !important; }
+  #modal-login > div > div:first-child { padding: 24px 20px 0 !important; }
+  #aba-login, #aba-criar { padding: 20px 20px 28px !important; }
+
+  /* QR Code */
+  #qrcode .container > div { max-width: 100% !important; }
+}
+
+@media (max-width: 480px) {
+  .container { padding: 0 12px !important; }
+  .hero-inner { padding: 48px 12px 32px !important; }
+  .patinetes-cards { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+  .hub-specs { grid-template-columns: 1fr !important; }
+  .equipe-grid { grid-template-columns: 1fr !important; }
+  .hero-stats { grid-template-columns: 1fr 1fr !important; }
+  .hero-stats > div:last-child { grid-column: 1 / -1 !important; text-align: center !important; }
+  .paineis-grid { grid-template-columns: repeat(8, 1fr) !important; }
+  .section-tag { font-size: 11px !important; }
+  h2.section-title { font-size: clamp(20px, 7vw, 28px) !important; }
+  .btn-primary, .btn-secondary { font-size: 14px !important; padding: 13px 16px !important; }
+  /* Cards de patinetes menores */
+  .pat-card { padding: 16px 12px !important; }
+  .pat-card-icon { font-size: 32px !important; }
+  /* Equipe */
+  .equipe-member-avatar { width: 64px !important; height: 64px !important; font-size: 24px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Barra de progresso de scroll -->
+<div id="progress-bar"></div>
+
+<div id="site-content-nav" style="display:none">
+<!-- ===== NAVEGAÇÃO ===== -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#home" class="nav-logo">
+      <div class="nav-logo-icon">☀️</div>
+      <div>
+        <span class="nav-logo-text">PAT.NETS</span>
+        <span class="nav-logo-sub">UNIFEOB · Grupo 08</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#sobre">Projeto</a></li>
+      <li><a href="#hub">PAT.NETS</a></li>
+      <li><a href="#patinetes">Patinetes</a></li>
+      <li><a href="#funcionamento">Funcionamento</a></li>
+      <li><a href="#qrcode">QR Code</a></li>
+      <li><a href="#engenharia">Engenharia</a></li>
+      <li><a href="#sustentabilidade">Sustentabilidade</a></li>
+      <li><a href="#equipe" class="nav-cta">Equipe</a></li>
+    </ul>
+    <!-- LOGIN / USER (desktop) -->
+    <div id="nav-auth" style="display:flex;align-items:center;gap:10px;margin-left:12px;">
+      <button id="btn-abrir-login" onclick="abrirLogin()" style="background:var(--verde);color:white;border:none;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:background 0.2s;">🔐 Entrar</button>
+      <div id="user-info" style="display:none;align-items:center;gap:8px;">
+        <div style="width:32px;height:32px;background:var(--verde);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:14px;font-weight:700;" id="user-avatar"></div>
+        <span id="user-name" style="font-size:13px;font-weight:600;color:var(--verde-escuro);"></span>
+        <button onclick="logout()" style="background:transparent;border:1px solid var(--linha);color:var(--cinza-claro);padding:4px 10px;border-radius:6px;font-size:11px;cursor:pointer;font-family:inherit;transition:all 0.2s;" onmouseover="this.style.borderColor='#dc2626';this.style.color='#dc2626'" onmouseout="this.style.borderColor='var(--linha)';this.style.color='var(--cinza-claro)'">Sair</button>
+      </div>
+    </div>
+    <!-- Hambúrguer (mobile) -->
+    <button class="nav-hamburger" id="nav-hamburger" onclick="toggleDrawer()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Drawer mobile -->
+<div class="nav-drawer" id="nav-drawer">
+  <ul>
+    <li><a href="#sobre"           onclick="fecharDrawer()">📋 Projeto</a></li>
+    <li><a href="#hub"             onclick="fecharDrawer()">☀️ PAT.NETS</a></li>
+    <li><a href="#patinetes"       onclick="fecharDrawer()">🛴 Patinetes</a></li>
+    <li><a href="#funcionamento"   onclick="fecharDrawer()">⚙️ Funcionamento</a></li>
+    <li><a href="#qrcode"          onclick="fecharDrawer()">📷 QR Code</a></li>
+    <li><a href="#engenharia"      onclick="fecharDrawer()">🏗️ Engenharia</a></li>
+    <li><a href="#sustentabilidade" onclick="fecharDrawer()">🌿 Sustentabilidade</a></li>
+    <li><a href="#equipe"          onclick="fecharDrawer()">👥 Equipe</a></li>
+  </ul>
+  <div class="nav-drawer-auth">
+    <div id="drawer-logado" style="display:none;align-items:center;gap:10px;padding:8px 0;">
+      <div id="drawer-avatar" style="width:36px;height:36px;background:var(--verde);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:15px;font-weight:700;flex-shrink:0;"></div>
+      <span id="drawer-nome" style="font-size:14px;font-weight:600;color:var(--verde-escuro);flex:1;"></span>
+      <button onclick="logout()" style="background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.2);color:#dc2626;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">Sair</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /#site-content-nav -->
+
+<!-- ===== MODAL DE LOGIN ===== -->
+<div id="modal-login" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.55);backdrop-filter:blur(6px);align-items:flex-start;justify-content:center;overflow-y:auto;padding:16px 12px;">
+  <div style="background:white;border-radius:20px;width:100%;max-width:400px;margin:auto;box-shadow:0 32px 80px rgba(0,0,0,0.2);position:relative;animation:modalIn 0.3s ease;overflow:hidden;">
+
+    <!-- Cabeçalho fixo -->
+    <div style="text-align:center;padding:32px 40px 0;">
+      <div style="width:56px;height:56px;background:var(--verde);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 14px;">☀️</div>
+      <h3 style="font-family:'Fraunces',serif;font-size:22px;color:var(--verde-escuro);margin-bottom:4px;">PAT.NETS</h3>
+      <p style="font-size:13px;color:var(--cinza-claro);margin-bottom:24px;">Sistema de Mobilidade Sustentável · UNIFEOB</p>
+
+      <!-- Abas -->
+      <div style="display:flex;border-radius:10px;background:var(--creme);border:1px solid var(--linha);padding:4px;gap:4px;margin-bottom:0;">
+        <button id="tab-btn-login" onclick="mostrarAba('login')" style="flex:1;padding:9px;border:none;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.2s;background:var(--verde);color:white;">🔐 Entrar</button>
+        <button id="tab-btn-criar" onclick="mostrarAba('criar')" style="flex:1;padding:9px;border:none;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.2s;background:transparent;color:var(--cinza);">✏️ Criar conta</button>
+      </div>
+    </div>
+
+    <!-- ── ABA LOGIN ── -->
+    <div id="aba-login" style="padding:24px 40px 36px;">
+      <div style="margin-bottom:16px;">
+        <label style="font-size:12px;font-weight:700;color:var(--cinza);text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:6px;">Usuário</label>
+        <input id="input-login" type="text" placeholder="Digite seu login" style="width:100%;padding:12px 14px;border:2px solid var(--linha);border-radius:10px;font-size:14px;font-family:inherit;color:var(--cinza-escuro);outline:none;transition:border-color 0.2s;background:var(--creme);" onfocus="this.style.borderColor='var(--verde)'" onblur="this.style.borderColor='var(--linha)'" onkeydown="if(event.key==='Enter')tentarLogin()">
+      </div>
+      <div style="margin-bottom:20px;">
+        <label style="font-size:12px;font-weight:700;color:var(--cinza);text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:6px;">Senha</label>
+        <input id="input-senha" type="password" placeholder="Digite sua senha" style="width:100%;padding:12px 14px;border:2px solid var(--linha);border-radius:10px;font-size:14px;font-family:inherit;color:var(--cinza-escuro);outline:none;transition:border-color 0.2s;background:var(--creme);" onfocus="this.style.borderColor='var(--verde)'" onblur="this.style.borderColor='var(--linha)'" onkeydown="if(event.key==='Enter')tentarLogin()">
+      </div>
+      <div id="login-erro" style="display:none;background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.2);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:#dc2626;text-align:center;">❌ Usuário ou senha incorretos.</div>
+      <button onclick="tentarLogin()" style="width:100%;background:var(--verde);color:white;border:none;padding:14px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.25s;" onmouseover="this.style.background='var(--verde-escuro)'" onmouseout="this.style.background='var(--verde)'">Entrar →</button>
+    </div>
+
+    <!-- ── ABA CRIAR CONTA ── -->
+    <div id="aba-criar" style="display:none;padding:24px 40px 36px;">
+      <div style="margin-bottom:14px;">
+        <label style="font-size:12px;font-weight:700;color:var(--cinza);text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:6px;">Nome completo</label>
+        <input id="novo-nome" type="text" placeholder="Seu nome" style="width:100%;padding:12px 14px;border:2px solid var(--linha);border-radius:10px;font-size:14px;font-family:inherit;color:var(--cinza-escuro);outline:none;transition:border-color 0.2s;background:var(--creme);" onfocus="this.style.borderColor='var(--verde)'" onblur="this.style.borderColor='var(--linha)'" onkeydown="if(event.key==='Enter')criarConta()">
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="font-size:12px;font-weight:700;color:var(--cinza);text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:6px;">Usuário</label>
+        <input id="novo-login" type="text" placeholder="Escolha um login" style="width:100%;padding:12px 14px;border:2px solid var(--linha);border-radius:10px;font-size:14px;font-family:inherit;color:var(--cinza-escuro);outline:none;transition:border-color 0.2s;background:var(--creme);" onfocus="this.style.borderColor='var(--verde)'" onblur="this.style.borderColor='var(--linha)'" onkeydown="if(event.key==='Enter')criarConta()">
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="font-size:12px;font-weight:700;color:var(--cinza);text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:6px;">Senha</label>
+        <input id="novo-senha" type="password" placeholder="Crie uma senha" style="width:100%;padding:12px 14px;border:2px solid var(--linha);border-radius:10px;font-size:14px;font-family:inherit;color:var(--cinza-escuro);outline:none;transition:border-color 0.2s;background:var(--creme);" onfocus="this.style.borderColor='var(--verde)'" onblur="this.style.borderColor='var(--linha)'" onkeydown="if(event.key==='Enter')criarConta()">
+      </div>
+      <div style="margin-bottom:20px;">
+        <label style="font-size:12px;font-weight:700;color:var(--cinza);text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:6px;">Confirmar senha</label>
+        <input id="novo-senha2" type="password" placeholder="Repita a senha" style="width:100%;padding:12px 14px;border:2px solid var(--linha);border-radius:10px;font-size:14px;font-family:inherit;color:var(--cinza-escuro);outline:none;transition:border-color 0.2s;background:var(--creme);" onfocus="this.style.borderColor='var(--verde)'" onblur="this.style.borderColor='var(--linha)'" onkeydown="if(event.key==='Enter')criarConta()">
+      </div>
+      <div id="criar-erro" style="display:none;background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.2);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:#dc2626;text-align:center;"></div>
+      <div id="criar-ok" style="display:none;background:rgba(45,106,79,0.08);border:1px solid rgba(45,106,79,0.25);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:var(--verde);text-align:center;"></div>
+      <button onclick="criarConta()" style="width:100%;background:var(--verde);color:white;border:none;padding:14px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.25s;" onmouseover="this.style.background='var(--verde-escuro)'" onmouseout="this.style.background='var(--verde)'">Criar conta ✓</button>
+    </div>
+
+  </div>
+</div>
+
+<style>
+@keyframes modalIn {
+  from { opacity:0; transform:scale(0.92) translateY(16px); }
+  to { opacity:1; transform:scale(1) translateY(0); }
+}
+@keyframes shake {
+  0%,100% { transform:translateX(0); }
+  20% { transform:translateX(-8px); }
+  40% { transform:translateX(8px); }
+  60% { transform:translateX(-5px); }
+  80% { transform:translateX(5px); }
+}
+</style>
+
+<div id="site-content">
+
+<!-- ===== HERO ===== -->
+<section id="home">
+  <div class="hero-bg">
+    <div class="hero-circle"></div>
+    <div class="hero-circle"></div>
+    <div class="hero-circle"></div>
+  </div>
+
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-badge">🎓 Projeto Integrado · UNIFEOB 2026</div>
+
+      <h1 class="hero-title">
+        Mobilidade<br>
+        <em>sustentável</em><br>
+        no campus
+      </h1>
+
+      <p class="hero-desc">
+        Um sistema integrado de patinetes elétricos alimentados por energia solar fotovoltaica,
+        transformando a mobilidade dentro do campus da UNIFEOB em São João da Boa Vista – SP.
+      </p>
+
+      <div class="hero-btns">
+        <a href="#hub" class="btn-primary">☀️ Ver o PAT.NETS</a>
+        <a href="#funcionamento" class="btn-secondary">Como funciona →</a>
+      </div>
+
+      <div class="hero-stats">
+        <div>
+          <span class="hero-stat-num">55m²</span>
+          <span class="hero-stat-label">Área do PAT.NETS</span>
+        </div>
+        <div>
+          <span class="hero-stat-num">12kWp</span>
+          <span class="hero-stat-label">Potência instalada</span>
+        </div>
+        <div>
+          <span class="hero-stat-num">24</span>
+          <span class="hero-stat-label">Pontos de recarga</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card ilustrativo PAT.NETS -->
+    <div class="hero-visual">
+      <div class="hub-illustration">
+        <div class="hub-top">
+          <span class="hub-sun">☀️</span>
+          <div class="hub-top-title">Hub de Carregamento Solar</div>
+          <div class="hub-top-sub">Campus UNIFEOB · São João da Boa Vista</div>
+
+          <!-- Grade de painéis solares simulada -->
+          <div class="hub-panels" id="panelGrid"></div>
+        </div>
+
+        <div class="hub-body">
+          <div class="hub-metric-row">
+            <div class="hub-metric">
+              <span class="hub-metric-val">22</span>
+              <span class="hub-metric-label">Painéis 550Wp</span>
+            </div>
+            <div class="hub-metric">
+              <span class="hub-metric-val">9,6kWh</span>
+              <span class="hub-metric-label">Banco de baterias</span>
+            </div>
+          </div>
+          <div class="hub-metric-row">
+            <div class="hub-metric">
+              <span class="hub-metric-val">1.598</span>
+              <span class="hub-metric-label">kWh/mês gerados</span>
+            </div>
+            <div class="hub-metric">
+              <span class="hub-metric-val">R$150k</span>
+              <span class="hub-metric-label">Investimento total</span>
+            </div>
+          </div>
+
+          <div style="font-size:12px; font-weight:600; color:var(--cinza-claro); text-transform:uppercase; letter-spacing:0.06em; margin: 16px 0 8px;">Patinetes disponíveis</div>
+
+          <div class="hub-scooters">
+            <div class="scooter-slot disponivel" title="Disponível">🛴</div>
+            <div class="scooter-slot disponivel" title="Disponível">🛴</div>
+            <div class="scooter-slot carregando" title="Carregando">🔋</div>
+            <div class="scooter-slot disponivel" title="Disponível">🛴</div>
+            <div class="scooter-slot carregando" title="Carregando">⚡</div>
+            <div class="scooter-slot manutencao" title="Manutenção">🔧</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SOBRE O PROJETO ===== -->
+<section id="sobre">
+  <div class="container">
+    <div class="sobre-grid">
+      <div class="sobre-content reveal">
+        <div class="section-tag">Sobre o Projeto</div>
+        <h2>Uma nova forma de se mover pelo campus</h2>
+        <p>
+          O Projeto Integrado de Engenharia do Grupo 08 propõe a implantação de um sistema
+          completo de mobilidade elétrica sustentável no campus da UNIFEOB, integrando
+          infraestrutura física, tecnologia de energia renovável e gestão digital.
+        </p>
+        <p>
+          O sistema combina patinetes elétricos compartilhados com um Hub de Carregamento
+          Solar de 55 m², estruturado com perfis metálicos IPE 150 galvanizados e coberto
+          com 22 painéis fotovoltaicos de 550 Wp cada, gerando energia limpa diretamente
+          no campus.
+        </p>
+
+        <div class="sobre-objetivos">
+          <h4>Objetivos do Projeto</h4>
+          <div class="objetivo-item">
+            <div class="objetivo-icon">🚀</div>
+            <div class="objetivo-text">Implementar mobilidade elétrica compartilhada no campus universitário</div>
+          </div>
+          <div class="objetivo-item">
+            <div class="objetivo-icon">☀️</div>
+            <div class="objetivo-text">Gerar energia fotovoltaica in loco para alimentar os pontos de recarga</div>
+          </div>
+          <div class="objetivo-item">
+            <div class="objetivo-icon">🌿</div>
+            <div class="objetivo-text">Reduzir emissões de CO₂ e promover cultura de mobilidade sustentável</div>
+          </div>
+          <div class="objetivo-item">
+            <div class="objetivo-icon">📱</div>
+            <div class="objetivo-text">Desenvolver sistema digital de gestão com app para alunos e operadores</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sobre-visual reveal reveal-delay-2">
+        <div class="info-card">
+          <div class="info-card-header">
+            <div class="info-card-icon">🏗️</div>
+            <div class="info-card-title">Estrutura Metálica IPE 150</div>
+          </div>
+          <div class="info-card-body">Perfis laminados a quente ASTM A36, fy = 250 MPa, galvanizados a fogo com espessura mínima de 85 µm. Vão de cálculo de 5,0 m com carga distribuída de 3,30 kN/m.</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-header">
+            <div class="info-card-icon">⚡</div>
+            <div class="info-card-title">Sistema Fotovoltaico</div>
+          </div>
+          <div class="info-card-body">22 painéis monocristalinos de 550 Wp cada, inversor híbrido trifásico de 12 kW com MPPT duplo e banco de baterias LFP de 9,6 kWh para armazenamento noturno.</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-header">
+            <div class="info-card-icon">📱</div>
+            <div class="info-card-title">Sistema Digital PAT.NETS</div>
+          </div>
+          <div class="info-card-body">Aplicativo mobile para gestão dos 24 pontos de recarga com QR Code, cronômetro de uso, histórico do aluno e painéis do operador e administrador.</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-header">
+            <div class="info-card-icon">💰</div>
+            <div class="info-card-title">Retorno Financeiro</div>
+          </div>
+          <div class="info-card-body">Investimento de R$ 150.000 com retorno estimado em 9,2 anos. Economia líquida de R$ 255.000 em 25 anos de operação, com geração de R$ 1.358/mês.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PAT.NETS ===== -->
+<section id="hub">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">Hub de Carregamento Solar</div>
+      <h2 class="section-title">A estação que alimenta tudo</h2>
+      <p class="section-desc">Uma estrutura de 55 m² que combina engenharia metálica, geração fotovoltaica e infraestrutura de mobilidade elétrica em um sistema integrado.</p>
+    </div>
+
+    <div class="hub-grid">
+      <div>
+        <p class="hub-desc">
+          O Hub de Carregamento Solar é o coração físico do sistema. Sua estrutura metálica
+          com perfis IPE 150 galvanizados sustenta 22 painéis fotovoltaicos monocristalinos
+          de 550 Wp, gerando 12,1 kWp de potência instalada e aproximadamente
+          <strong style="color:var(--verde-claro)">1.598 kWh por mês</strong> de energia limpa.
+        </p>
+        <p class="hub-desc">
+          Cada patinete conectado a um ponto de recarga recebe indicação luminosa de status
+          por LED verde. A energia provém diretamente dos painéis, e o excedente é armazenado
+          no banco de baterias LFP de 9,6 kWh, garantindo carregamento mesmo à noite.
+        </p>
+
+        <div class="hub-specs">
+          <div class="spec-box reveal reveal-delay-1">
+            <span class="spec-box-icon">📐</span>
+            <span class="spec-box-val">55 m²</span>
+            <span class="spec-box-label">Área total da cobertura</span>
+          </div>
+          <div class="spec-box reveal reveal-delay-2">
+            <span class="spec-box-icon">⚡</span>
+            <span class="spec-box-val">12,1 kWp</span>
+            <span class="spec-box-label">Potência fotovoltaica</span>
+          </div>
+          <div class="spec-box reveal reveal-delay-3">
+            <span class="spec-box-icon">🔋</span>
+            <span class="spec-box-val">9,6 kWh</span>
+            <span class="spec-box-label">Banco de baterias LFP</span>
+          </div>
+          <div class="spec-box reveal reveal-delay-4">
+            <span class="spec-box-icon">🔌</span>
+            <span class="spec-box-val">24</span>
+            <span class="spec-box-label">Pontos de carregamento</span>
+          </div>
+        </div>
+
+        <div class="hub-features" style="margin-top: 32px;">
+          <div class="hub-feature">
+            <div class="hub-feature-dot"></div>
+            <div class="hub-feature-text"><strong>Estrutura:</strong> Vigas IPE 150 (ASTM A36) + colunas RHS 100×180 mm e 100×100 mm, galvanizadas a fogo (≥ 85 µm NBR 7397)</div>
+          </div>
+          <div class="hub-feature">
+            <div class="hub-feature-dot"></div>
+            <div class="hub-feature-text"><strong>Cobertura:</strong> Painel termoacústico sanduíche (aço + lã mineral 50 mm) com base para fixação dos módulos PV</div>
+          </div>
+          <div class="hub-feature">
+            <div class="hub-feature-dot"></div>
+            <div class="hub-feature-text"><strong>Fundações:</strong> Estacas de concreto ø 25 cm, blocos de coroamento e chumbadores químicos M16 (Hilti HIT-RE 500)</div>
+          </div>
+          <div class="hub-feature">
+            <div class="hub-feature-dot"></div>
+            <div class="hub-feature-text"><strong>LED de status:</strong> Indicação luminosa verde em cada ponto de carga, facilitando a visualização do estado do patinete</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Diagrama painéis solares -->
+      <div class="reveal reveal-delay-2">
+        <div class="painel-diagram">
+          <div class="painel-diagram-title">☀ Grade de Painéis Fotovoltaicos</div>
+          <div class="paineis-grid" id="painelDiagram"></div>
+          <div class="painel-info">
+            <div class="painel-info-item">
+              <span class="painel-info-val">22</span>
+              <span class="painel-info-label">Painéis</span>
+            </div>
+            <div class="painel-info-item">
+              <span class="painel-info-val">550 Wp</span>
+              <span class="painel-info-label">Por painel</span>
+            </div>
+            <div class="painel-info-item">
+              <span class="painel-info-val">12 kW</span>
+              <span class="painel-info-label">Total</span>
+            </div>
+          </div>
+
+          <div class="led-status">
+            <div class="led-dot verde"></div>
+            <span class="led-text">Patinete em carregamento — Status OK</span>
+          </div>
+          <div class="led-status" style="margin-top: 8px;">
+            <div class="led-dot amarelo"></div>
+            <span class="led-text">Carregamento em andamento</span>
+          </div>
+          <div class="led-status" style="margin-top: 8px;">
+            <div class="led-dot cinza"></div>
+            <span class="led-text">Ponto de carga disponível</span>
+          </div>
+        </div>
+
+        <!-- Inclinação -->
+        <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 20px; margin-top: 16px;">
+          <div style="font-size: 13px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; font-weight: 600;">Parâmetros da cobertura</div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div style="font-size: 13px; color: rgba(255,255,255,0.6);">Inclinação: <span style="color: var(--verde-claro); font-weight: 600;">≈ 5° (Norte)</span></div>
+            <div style="font-size: 13px; color: rgba(255,255,255,0.6);">Vão: <span style="color: var(--verde-claro); font-weight: 600;">5,0 m</span></div>
+            <div style="font-size: 13px; color: rgba(255,255,255,0.6);">Altura pilares: <span style="color: var(--verde-claro); font-weight: 600;">2,5 m</span></div>
+            <div style="font-size: 13px; color: rgba(255,255,255,0.6);">Irradiação: <span style="color: var(--verde-claro); font-weight: 600;">5,5 h/dia</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PATINETES ===== -->
+<section id="patinetes">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">Sistema de Patinetes Elétricos</div>
+      <h2 class="section-title">Mobilidade limpa pelo campus</h2>
+      <p class="section-desc">Patinetes elétricos carregados por energia solar, disponíveis para alunos e funcionários se deslocarem pelo campus de forma rápida e sustentável.</p>
+    </div>
+
+    <!-- Cards de dados -->
+    <div class="patinetes-cards">
+      <div class="pat-card reveal reveal-delay-1">
+        <span class="pat-card-icon">⚡</span>
+        <span class="pat-card-val">25<span class="pat-card-unit">km/h</span></span>
+        <span class="pat-card-label">Velocidade média</span>
+        <span class="pat-card-desc">Velocidade ideal para deslocamento seguro dentro do campus</span>
+      </div>
+      <div class="pat-card reveal reveal-delay-2">
+        <span class="pat-card-icon">🛣️</span>
+        <span class="pat-card-val">25<span class="pat-card-unit">km</span></span>
+        <span class="pat-card-label">Autonomia</span>
+        <span class="pat-card-desc">250 Wh por ciclo completo de recarga com bateria de 10 Wh/km</span>
+      </div>
+      <div class="pat-card reveal reveal-delay-3">
+        <span class="pat-card-icon">🔋</span>
+        <span class="pat-card-val">~2<span class="pat-card-unit">h</span></span>
+        <span class="pat-card-label">Recarga completa</span>
+        <span class="pat-card-desc">Carregamento via tomada 220V/10A alimentada pelo PAT.NETS</span>
+      </div>
+      <div class="pat-card reveal reveal-delay-4">
+        <span class="pat-card-icon">🌱</span>
+        <span class="pat-card-val">0<span class="pat-card-unit">g CO₂</span></span>
+        <span class="pat-card-label">Emissão por viagem</span>
+        <span class="pat-card-desc">Energia 100% renovável proveniente dos painéis fotovoltaicos</span>
+      </div>
+    </div>
+
+    <div class="patinetes-info reveal">
+      <div class="pat-info-grid">
+        <div class="pat-info-text">
+          <h3>Como os alunos utilizam o sistema</h3>
+          <p>
+            Os patinetes ficam estacionados e em carregamento nas estações do PAT.NETS,
+            espalhadas pelo campus. Quando um aluno precisa se deslocar, basta abrir o
+            aplicativo <strong>PAT.NETS</strong>, verificar disponibilidade, escanear o QR Code
+            e retirar o patinete em segundos.
+          </p>
+          <p>
+            Ao final, o aluno devolve o patinete a qualquer estação do campus, e o sistema
+            inicia automaticamente o ciclo de recarga com energia solar, mantendo a frota
+            sempre disponível para o próximo usuário.
+          </p>
+
+          <div class="pat-regras">
+            <h4>🔒 Regras de Uso</h4>
+            <div class="pat-regra">Horário de uso: 6h 50min às 22h40min</div>
+            <div class="pat-regra">Máximo de 15min por viagem</div>
+            <div class="pat-regra">Uso restrito ao campus UNIFEOB</div>
+          </div>
+        </div>
+
+        <div class="estacoes-visual">
+          <div class="estacao-title">📍 Estações do Campus</div>
+          <div class="estacao-slot">
+            <span class="estacao-slot-icon">☀️</span>
+            <div class="estacao-slot-info">
+              <div class="estacao-slot-name">PAT.NETS Central</div>
+              <div class="estacao-slot-count">24 pontos de recarga</div>
+            </div>
+            <span class="estacao-slot-status status-ok">8 livre</span>
+          </div>
+          <div class="estacao-slot">
+            <span class="estacao-slot-icon">🏛️</span>
+            <div class="estacao-slot-info">
+              <div class="estacao-slot-name">Bloco de Salas A</div>
+              <div class="estacao-slot-count">6 patinetes disponíveis</div>
+            </div>
+            <span class="estacao-slot-status status-ok">4 livre</span>
+          </div>
+          <div class="estacao-slot">
+            <span class="estacao-slot-icon">🍽️</span>
+            <div class="estacao-slot-info">
+              <div class="estacao-slot-name">Restaurante Universitário</div>
+              <div class="estacao-slot-count">4 patinetes</div>
+            </div>
+            <span class="estacao-slot-status status-lotada">lotada</span>
+          </div>
+          <div class="estacao-slot">
+            <span class="estacao-slot-icon">📚</span>
+            <div class="estacao-slot-info">
+              <div class="estacao-slot-name">Biblioteca Central</div>
+              <div class="estacao-slot-count">6 patinetes</div>
+            </div>
+            <span class="estacao-slot-status status-ok">2 livre</span>
+          </div>
+          <div class="estacao-slot">
+            <span class="estacao-slot-icon">🏋️</span>
+            <div class="estacao-slot-info">
+              <div class="estacao-slot-name">Centro Esportivo</div>
+              <div class="estacao-slot-count">4 patinetes</div>
+            </div>
+            <span class="estacao-slot-status status-ok">3 livre</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FUNCIONAMENTO ===== -->
+<section id="funcionamento">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">Como Funciona</div>
+      <h2 class="section-title">5 passos simples</h2>
+      <p class="section-desc">Do primeiro acesso ao retorno do patinete ao PAT.NETS, o processo é intuitivo, rápido e totalmente digital.</p>
+    </div>
+
+    <div class="steps-container reveal" id="stepsContainer">
+      <div class="steps-line"><div class="steps-line-fill" id="stepsLineFill"></div></div>
+      <div class="step-item" data-step="1">
+        <div class="step-num">📍</div>
+        <div class="step-title">Localize</div>
+        <div class="step-desc">Abra o app PAT.NETS e veja os patinetes disponíveis no mapa do campus</div>
+      </div>
+      <div class="step-item" data-step="2">
+        <div class="step-num">📲</div>
+        <div class="step-title">Desbloqueie</div>
+        <div class="step-desc">Escaneie o QR Code do patinete com o aplicativo para desbloquear</div>
+      </div>
+      <div class="step-item" data-step="3">
+        <div class="step-num">🛴</div>
+        <div class="step-title">Use</div>
+        <div class="step-desc">Pedale pelo campus! O cronômetro registra seu tempo de uso em tempo real</div>
+      </div>
+      <div class="step-item" data-step="4">
+        <div class="step-num">🔄</div>
+        <div class="step-title">Devolva</div>
+        <div class="step-desc">Chegue a qualquer estação e confirme a devolução via QR Code da estação</div>
+      </div>
+      <div class="step-item" data-step="5">
+        <div class="step-num">⚡</div>
+        <div class="step-title">Recarga Solar</div>
+        <div class="step-desc">O sistema inicia automaticamente a recarga com energia fotovoltaica</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===== LEITOR QR CODE ===== -->
+<section id="qrcode" style="background:white;padding:100px 0;">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">Acesso Rápido</div>
+      <h2 class="section-title">Escanear QR Code</h2>
+      <p class="section-desc">Aponte a câmera para o QR Code do patinete para identificá-lo instantaneamente.</p>
+    </div>
+
+    <div style="max-width:520px;margin:0 auto;width:100%;" class="reveal">
+
+      <!-- Área da câmera -->
+      <div id="qr-container" style="background:var(--verde-escuro);border-radius:20px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.15);">
+
+        <!-- Estado inicial -->
+        <div id="qr-idle" style="padding:48px 32px;text-align:center;">
+          <div style="font-size:72px;margin-bottom:20px;">📷</div>
+          <h3 style="font-family:'Fraunces',serif;color:white;font-size:22px;margin-bottom:10px;">Leitor de QR Code</h3>
+          <p style="color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:28px;line-height:1.6;">Use a câmera do seu dispositivo para escanear o QR Code afixado no patinete ou na estação.</p>
+          <button onclick="iniciarScanner()" style="background:var(--sol);color:var(--cinza-escuro);border:none;padding:14px 32px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.25s;" onmouseover="this.style.background='var(--sol-claro)'" onmouseout="this.style.background='var(--sol)'">📷 Ativar câmera</button>
+        </div>
+
+        <!-- Câmera ativa -->
+        <div id="qr-scanner" style="display:none;position:relative;">
+          <video id="qr-video" style="width:100%;display:block;max-height:340px;object-fit:cover;" autoplay playsinline muted></video>
+          <!-- Overlay de mira -->
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;">
+            <div style="width:200px;height:200px;position:relative;">
+              <div style="position:absolute;top:0;left:0;width:36px;height:36px;border-top:3px solid var(--sol);border-left:3px solid var(--sol);border-radius:4px 0 0 0;"></div>
+              <div style="position:absolute;top:0;right:0;width:36px;height:36px;border-top:3px solid var(--sol);border-right:3px solid var(--sol);border-radius:0 4px 0 0;"></div>
+              <div style="position:absolute;bottom:0;left:0;width:36px;height:36px;border-bottom:3px solid var(--sol);border-left:3px solid var(--sol);border-radius:0 0 0 4px;"></div>
+              <div style="position:absolute;bottom:0;right:0;width:36px;height:36px;border-bottom:3px solid var(--sol);border-right:3px solid var(--sol);border-radius:0 0 4px 0;"></div>
+              <div id="scan-line" style="position:absolute;top:0;left:8px;right:8px;height:2px;background:linear-gradient(90deg,transparent,var(--sol),transparent);animation:scanLine 2s linear infinite;"></div>
+            </div>
+          </div>
+          <!-- Barra inferior -->
+          <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.7));padding:16px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="color:rgba(255,255,255,0.7);font-size:12px;">🔍 Escaneando...</span>
+            <button onclick="pararScanner()" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3);padding:6px 14px;border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit;">✕ Cancelar</button>
+          </div>
+        </div>
+
+        <!-- Resultado -->
+        <div id="qr-resultado" style="display:none;padding:36px 32px;text-align:center;">
+          <div id="qr-result-icon" style="font-size:56px;margin-bottom:16px;">✅</div>
+          <h3 id="qr-result-titulo" style="font-family:'Fraunces',serif;color:white;font-size:20px;margin-bottom:8px;"></h3>
+          <p id="qr-result-texto" style="color:rgba(255,255,255,0.65);font-size:14px;line-height:1.6;margin-bottom:24px;word-break:break-all;"></p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button onclick="reiniciarScanner()" style="background:var(--verde-medio);color:white;border:none;padding:12px 24px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">📷 Escanear outro</button>
+            <button onclick="copiarResultado()" id="btn-copiar" style="background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.2);padding:12px 24px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">📋 Copiar</button>
+          </div>
+        </div>
+
+        <!-- Erro de câmera -->
+        <div id="qr-erro" style="display:none;padding:40px 32px;text-align:center;">
+          <div style="font-size:56px;margin-bottom:16px;">🚫</div>
+          <h3 style="font-family:'Fraunces',serif;color:white;font-size:20px;margin-bottom:8px;">Câmera não disponível</h3>
+          <p id="qr-erro-msg" style="color:rgba(255,255,255,0.6);font-size:14px;line-height:1.6;margin-bottom:24px;"></p>
+          <button onclick="reiniciarScanner()" style="background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.3);padding:12px 24px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">↩ Tentar novamente</button>
+        </div>
+
+      </div>
+
+      <!-- Dica -->
+      <div style="margin-top:20px;background:rgba(45,106,79,0.08);border:1px solid rgba(45,106,79,0.15);border-radius:12px;padding:16px 20px;display:flex;align-items:flex-start;gap:12px;">
+        <span style="font-size:20px;flex-shrink:0;">💡</span>
+        <p style="font-size:13px;color:var(--cinza);line-height:1.6;margin:0;">Cada patinete e estação possui um QR Code único. Escaneie para ver detalhes, status de carga e iniciar ou encerrar uma viagem.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<style>
+@keyframes scanLine {
+  0% { top: 8px; opacity: 1; }
+  50% { opacity: 0.6; }
+  100% { top: calc(100% - 10px); opacity: 1; }
+}
+</style>
+
+<!-- ===== ENGENHARIA ===== -->
+<section id="engenharia">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">Estrutura de Engenharia</div>
+      <h2 class="section-title">A base técnica do projeto</h2>
+      <p class="section-desc">O dimensionamento estrutural segue rigorosamente as normas brasileiras vigentes, garantindo segurança, durabilidade e eficiência ao sistema.</p>
+    </div>
+
+    <div class="eng-grid">
+      <div class="eng-card reveal reveal-delay-1">
+        <span class="eng-card-icon">🏗️</span>
+        <div class="eng-card-title">Perfil Estrutural IPE 150</div>
+        <div class="eng-card-text">Viga laminada a quente de seção I com flanges largas, ótima resistência à flexão. Momento de inércia Ix = 688 cm⁴ e módulo resistente Wx = 91,8 cm³. Taxa de aproveitamento de 49,5%, com reserva de 50,5%.</div>
+        <span class="eng-tech-tag">ASTM A36 · fy = 250 MPa</span>
+      </div>
+      <div class="eng-card reveal reveal-delay-2">
+        <span class="eng-card-icon">🔥</span>
+        <div class="eng-card-title">Galvanização a Fogo</div>
+        <div class="eng-card-text">Processo de imersão em zinco fundido a 450°C após desengorduramento e decapagem ácida. Camada mínima de 85 µm (NBR 7397). Vida útil de 25 a 40 anos sem manutenção em ambiente externo.</div>
+        <span class="eng-tech-tag">NBR 7397:2017 · ISO 1461</span>
+      </div>
+      <div class="eng-card reveal reveal-delay-3">
+        <span class="eng-card-icon">🌬️</span>
+        <div class="eng-card-title">Ação do Vento</div>
+        <div class="eng-card-text">Velocidade básica V₀ = 40 m/s (Zona NBR 6123). Força de vento adotada Fvento = 16,5 kN. O Apoio A (Pino) absorve a carga horizontal total, resultando em esforço resultante de 18,47 kN a 26,6°.</div>
+        <span class="eng-tech-tag">NBR 6123:1988</span>
+      </div>
+      <div class="eng-card reveal reveal-delay-1">
+        <span class="eng-card-icon">⚓</span>
+        <div class="eng-card-title">Fundações Profundas</div>
+        <div class="eng-card-text">Estacas de concreto ø 25 cm com 2,5 m de comprimento, blocos de coroamento 60×60×40 cm e chumbadores químicos M16 Hilti HIT-RE 500 — capacidade de 24 kN à tração e 18 kN ao cisalhamento.</div>
+        <span class="eng-tech-tag">Risco de uplift — Chumbador M16</span>
+      </div>
+      <div class="eng-card reveal reveal-delay-2">
+        <span class="eng-card-icon">📏</span>
+        <div class="eng-card-title">Verificação de Flecha (ELS)</div>
+        <div class="eng-card-text">Flecha máxima calculada de δmax = 11,8 mm, dentro do limite normativo L/350 = 14,3 mm para proteção dos painéis fotovoltaicos. Margem de segurança de 17%. Equação: δ = 5qL⁴/384EI.</div>
+        <span class="eng-tech-tag">ELS · L/350 · δ = 11,8 mm ✓</span>
+      </div>
+      <div class="eng-card reveal reveal-delay-3">
+        <span class="eng-card-icon">📐</span>
+        <div class="eng-card-title">Equilíbrio Estático</div>
+        <div class="eng-card-text">Modelo isostático: Apoio A (Pino) + Apoio B (Rolete). Reações: Ax = 16,5 kN (horizontal), Ay = By = 8,25 kN (vertical). Momento máximo Mmax = 10,31 kN·m no centro do vão (x = 2,5 m).</div>
+        <span class="eng-tech-tag">ΣFx=0 · ΣFy=0 · ΣM=0</span>
+      </div>
+    </div>
+
+    <!-- Tabela técnica -->
+    <div class="eng-table-wrap reveal" style="margin-top: 48px;">
+      <div class="eng-table-header">
+        <h3>Verificações Estruturais</h3>
+        <span class="eng-table-badge">ELU &amp; ELS · IPE 150</span>
+      </div>
+      <table class="tech-table">
+        <thead>
+          <tr>
+            <th>Verificação</th>
+            <th>Valor Calculado</th>
+            <th>Limite Normativo</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Tensão normal de flexão (σ = M/W)</td>
+            <td>112,3 MPa</td>
+            <td>≤ 227 MPa</td>
+            <td class="verde">✅ OK</td>
+          </tr>
+          <tr>
+            <td>Tensão de cisalhamento (τ = V/Aw)</td>
+            <td>16,5 MPa</td>
+            <td>≤ 131 MPa</td>
+            <td class="verde">✅ OK</td>
+          </tr>
+          <tr>
+            <td>Flecha máxima (δ = 5qL⁴/384EI)</td>
+            <td>11,8 mm</td>
+            <td>L/350 = 14,3 mm</td>
+            <td class="verde">✅ OK</td>
+          </tr>
+          <tr>
+            <td>Carga de projeto ELU (Fd)</td>
+            <td>32,7 kN</td>
+            <td>γG = γQ = 1,4 (NBR 8681)</td>
+            <td class="verde">✅ OK</td>
+          </tr>
+          <tr>
+            <td>Taxa de aproveitamento em flexão</td>
+            <td>49,5%</td>
+            <td>Ideal: 50–75%</td>
+            <td class="verde">✅ Adequado</td>
+          </tr>
+          <tr>
+            <td>Flambagem lateral com torção (FLT)</td>
+            <td>Lb = 5,0 m</td>
+            <td>Requerer contraventamento</td>
+            <td style="color: #d97706; font-weight: 600;">⚠️ Atenção</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SUSTENTABILIDADE ===== -->
+<section id="sustentabilidade">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">Sustentabilidade</div>
+      <h2 class="section-title">Impacto ambiental e social</h2>
+      <p class="section-desc">O PAT.NETS não é apenas infraestrutura. É um compromisso com o futuro do campus e do planeta.</p>
+    </div>
+
+    <div class="sustent-grid">
+      <div class="sustent-card reveal reveal-delay-1">
+        <span class="sustent-card-icon">🌍</span>
+        <div class="sustent-card-title">Redução de Emissões</div>
+        <div class="sustent-card-text">Com fator de emissão de 0,5 kg CO₂/kWh da rede elétrica brasileira, o Hub deixa de emitir aproximadamente 375 kg de CO₂ por mês. Em 25 anos de vida útil, a economia de emissões supera 112 toneladas de CO₂eq.</div>
+        <div class="sustent-card-stat">112 ton<span class="sustent-card-stat-label">CO₂eq economizados em 25 anos</span></div>
+      </div>
+      <div class="sustent-card reveal reveal-delay-2">
+        <span class="sustent-card-icon">☀️</span>
+        <div class="sustent-card-title">Energia Renovável</div>
+        <div class="sustent-card-text">São João da Boa Vista (latitude ≈ 21°S) tem irradiação solar média de 5,5 h/dia. O sistema de 12,1 kWp gera energia limpa diretamente no campus, com excedente injetado na rede ou armazenado nas baterias.</div>
+        <div class="sustent-card-stat">1.598 kWh<span class="sustent-card-stat-label">gerados por mês com η = 80%</span></div>
+      </div>
+      <div class="sustent-card reveal reveal-delay-3">
+        <span class="sustent-card-icon">🛴</span>
+        <div class="sustent-card-title">Mobilidade Limpa</div>
+        <div class="sustent-card-text">Os 24 pontos de carregamento suportam até 24 ciclos completos diários, consumindo apenas 6,0 kWh/dia — apenas 14% da geração diária do sistema. O restante abastece outros equipamentos do campus.</div>
+        <div class="sustent-card-stat">14%<span class="sustent-card-stat-label">da geração diária usada nos patinetes</span></div>
+      </div>
+      <div class="sustent-card reveal reveal-delay-4">
+        <span class="sustent-card-icon">💡</span>
+        <div class="sustent-card-title">Inovação Tecnológica</div>
+        <div class="sustent-card-text">O projeto integra engenharia estrutural, geração fotovoltaica, armazenamento em baterias LFP e sistema digital de gestão, tornando-se referência de inovação aplicada ao ambiente universitário brasileiro.</div>
+        <div class="sustent-card-stat">R$ 255k<span class="sustent-card-stat-label">economia líquida em 25 anos de operação</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SISTEMA DIGITAL ===== -->
+<section id="sistema">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">Sistema Digital · PAT.NETS</div>
+      <h2 class="section-title">O aplicativo que conecta tudo</h2>
+      <p class="section-desc">O app PAT.NETS (Etapa 5 do Projeto) gerencia todo o ciclo de uso dos patinetes, do login ao histórico de viagens.</p>
+    </div>
+
+    <div class="sistema-layout">
+      <div>
+        <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--cinza-claro); margin-bottom: 20px;">Funcionalidades Principais</div>
+        <div class="sistema-features-list">
+          <div class="sistema-feature reveal reveal-delay-1">
+            <div class="sistema-feature-icon">🔐</div>
+            <div>
+              <div class="sistema-feature-title">Login Institucional</div>
+              <div class="sistema-feature-text">Acesso com e-mail @unifeob.edu.br, vinculando o usuário ao sistema acadêmico</div>
+            </div>
+          </div>
+          <div class="sistema-feature reveal reveal-delay-2">
+            <div class="sistema-feature-icon">🗺️</div>
+            <div>
+              <div class="sistema-feature-title">Mapa do Campus</div>
+              <div class="sistema-feature-text">Visualização em tempo real dos pontos disponíveis e status dos patinetes</div>
+            </div>
+          </div>
+          <div class="sistema-feature reveal reveal-delay-3">
+            <div class="sistema-feature-icon">📷</div>
+            <div>
+              <div class="sistema-feature-title">Retirada por QR Code</div>
+              <div class="sistema-feature-text">Escanear o código no patinete para desbloqueio instantâneo e seguro</div>
+            </div>
+          </div>
+          <div class="sistema-feature reveal reveal-delay-1">
+            <div class="sistema-feature-icon">⏱️</div>
+            <div>
+              <div class="sistema-feature-title">Cronômetro de Uso</div>
+              <div class="sistema-feature-text">Acompanhe o tempo de viagem com alertas ao se aproximar do limite</div>
+            </div>
+          </div>
+          <div class="sistema-feature reveal reveal-delay-2">
+            <div class="sistema-feature-icon">📊</div>
+            <div>
+              <div class="sistema-feature-title">Histórico e Relatórios</div>
+              <div class="sistema-feature-text">Painel do aluno, operador e administrador com dados de uso e manutenção</div>
+            </div>
+          </div>
+          <div class="sistema-feature reveal reveal-delay-3">
+            <div class="sistema-feature-icon">🔔</div>
+            <div>
+              <div class="sistema-feature-title">Notificações Automáticas</div>
+              <div class="sistema-feature-text">Alertas de disponibilidade, fim do tempo e status de carregamento</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mockup do app -->
+      <div class="reveal reveal-delay-2" style="display: flex; justify-content: center; align-items: flex-start; padding-top: 20px;">
+        <div class="app-mockup">
+          <div class="app-screen">
+            <div class="app-status-bar">
+              <span class="app-time">09:42</span>
+              <span class="app-icons">📶 🔋</span>
+            </div>
+            <div class="app-header">
+              <div class="app-header-title">☀️ PAT.NETS</div>
+              <div class="app-header-sub">Campus UNIFEOB</div>
+            </div>
+            <div class="app-body">
+              <div style="font-size: 11px; font-weight: 600; color: var(--cinza-claro); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;">Mapa do campus</div>
+              <div class="app-map-placeholder">
+                <div class="app-map-dot"></div>
+                <div class="app-map-dot"></div>
+                <div class="app-map-dot"></div>
+                🗺️
+              </div>
+              <div style="font-size: 11px; font-weight: 600; color: var(--cinza-claro); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;">Disponíveis agora</div>
+              <div class="app-slots">
+                <div class="app-slot">🛴<span class="app-slot-label">Livre</span></div>
+                <div class="app-slot">⚡<span class="app-slot-label">Cargando</span></div>
+                <div class="app-slot">🛴<span class="app-slot-label">Livre</span></div>
+              </div>
+              <div class="app-btn">📷 Retirar patinete</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== EQUIPE ===== -->
+<section id="equipe">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">A Equipe</div>
+      <h2 class="section-title">Grupo 08 — UNIFEOB</h2>
+      <p class="section-desc">Estudantes de Engenharia Civil, Produção e Mecânica que desenvolveram juntos este projeto integrado de mobilidade sustentável.</p>
+    </div>
+
+    <div class="equipe-grid">
+      <div class="membro-card reveal reveal-delay-1">
+        <div class="membro-avatar av1">MI</div>
+        <div class="membro-nome">Maria Isadora dos Santos Estevam Montes</div>
+        <div class="membro-ra">RA 25000372</div>
+      </div>
+      <div class="membro-card reveal reveal-delay-2">
+        <div class="membro-avatar av2">WD</div>
+        <div class="membro-nome">Willian Darvyn Roganti</div>
+        <div class="membro-ra">RA 25000018</div>
+      </div>
+      <div class="membro-card reveal reveal-delay-3">
+        <div class="membro-avatar av3">SP</div>
+        <div class="membro-nome">Samuel Pereira</div>
+        <div class="membro-ra">RA 26001343</div>
+      </div>
+      <div class="membro-card reveal reveal-delay-1">
+        <div class="membro-avatar av4">MB</div>
+        <div class="membro-nome">Maitê Barros Azevedo de Moura</div>
+        <div class="membro-ra">RA 25000027</div>
+      </div>
+      <div class="membro-card reveal reveal-delay-2">
+        <div class="membro-avatar av5">RG</div>
+        <div class="membro-nome">Renato Garcia</div>
+        <div class="membro-ra">RA 25000425</div>
+      </div>
+      <div class="membro-card reveal reveal-delay-3">
+        <div class="membro-avatar av6">HV</div>
+        <div class="membro-nome">Henrique Vieira Pereira Diniz</div>
+        <div class="membro-ra">RA 25000116</div>
+      </div>
+    </div>
+
+    <div class="grupo-badge reveal">
+      <h3>☀️ Grupo 08 — Projeto Integrado de Engenharia</h3>
+      <p>Engenharia Civil · Engenharia de Produção · Engenharia Mecânica · UNIFEOB 2026</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== INFORMAÇÕES ACADÊMICAS ===== -->
+<section id="academico">
+  <div class="container">
+    <div class="acad-inner">
+      <div class="acad-info reveal">
+        <h2>Informações Acadêmicas</h2>
+        <div class="acad-row">
+          <div class="acad-label">Disciplina</div>
+          <div class="acad-val">Projeto Integrado – Programação Aplicada à Engenharia</div>
+        </div>
+        <div class="acad-row">
+          <div class="acad-label">Instituição</div>
+          <div class="acad-val">Centro Universitário da Fundação de Ensino Octávio Bastos – UNIFEOB</div>
+        </div>
+        <div class="acad-row">
+          <div class="acad-label">Local</div>
+          <div class="acad-val">São João da Boa Vista – SP</div>
+        </div>
+        <div class="acad-row">
+          <div class="acad-label">Ano</div>
+          <div class="acad-val">2026</div>
+        </div>
+        <div class="acad-row">
+          <div class="acad-label">Grupo</div>
+          <div class="acad-val">Grupo 08 — 6 integrantes</div>
+        </div>
+        <div class="acad-row">
+          <div class="acad-label">Etapas</div>
+          <div class="acad-val">Etapa 4 (Estrutural) + Etapa 5 (Sistema Digital)</div>
+        </div>
+      </div>
+
+      <div class="normas-box reveal reveal-delay-2">
+        <h3>📋 Normas Técnicas Aplicadas</h3>
+        <div class="norma-item">
+          <span class="norma-tag">NBR 6120</span>
+          <span class="norma-desc">Ações para cálculo de estruturas de edificações (2019)</span>
+        </div>
+        <div class="norma-item">
+          <span class="norma-tag">NBR 6123</span>
+          <span class="norma-desc">Forças devidas ao vento em edificações (1988)</span>
+        </div>
+        <div class="norma-item">
+          <span class="norma-tag">NBR 8681</span>
+          <span class="norma-desc">Ações e segurança nas estruturas — Procedimento (2003)</span>
+        </div>
+        <div class="norma-item">
+          <span class="norma-tag">NBR 7397</span>
+          <span class="norma-desc">Galvanização a fogo — Especificação (2017)</span>
+        </div>
+        <div class="norma-item">
+          <span class="norma-tag">NBR 6355</span>
+          <span class="norma-desc">Perfis estruturais de aço formados a frio (2012)</span>
+        </div>
+        <div class="norma-item">
+          <span class="norma-tag">ISO 1461</span>
+          <span class="norma-desc">Hot dip galvanized coatings — International Standard (2022)</span>
+        </div>
+        <div class="norma-item">
+          <span class="norma-tag">EN 10025</span>
+          <span class="norma-desc">Produtos laminados a quente de aço estrutural — IPE 150</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <h3>☀️ Hub de Carregamento Solar</h3>
+        <p>Sistema integrado de mobilidade elétrica sustentável para o campus UNIFEOB — São João da Boa Vista, SP.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Navegação</h4>
+        <ul>
+          <li><a href="#home">Início</a></li>
+          <li><a href="#sobre">Sobre o Projeto</a></li>
+          <li><a href="#hub">PAT.NETS</a></li>
+          <li><a href="#patinetes">Patinetes</a></li>
+          <li><a href="#funcionamento">Funcionamento</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Projeto</h4>
+        <ul>
+          <li><a href="#engenharia">Engenharia</a></li>
+          <li><a href="#sustentabilidade">Sustentabilidade</a></li>
+          <li><a href="#sistema">Sistema Digital</a></li>
+          <li><a href="#equipe">Equipe</a></li>
+          <li><a href="#academico">Informações Acadêmicas</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Grupo 08 — Projeto Integrado de Engenharia · UNIFEOB</span>
+      <span class="footer-tag">🌿 Mobilidade Sustentável</span>
+    </div>
+  </div>
+</footer>
+
+</div><!-- /#site-content -->
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+// ── Barra de progresso de scroll ──
+const progressBar = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = (scrollTop / docHeight) * 100;
+  progressBar.style.width = progress + '%';
+
+  // Nav sombra
+  const nav = document.getElementById('navbar');
+  nav.classList.toggle('scrolled', scrollTop > 20);
+});
+
+// ── Animações de reveal no scroll ──
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+// ── Grade de painéis no hero ──
+const panelGrid = document.getElementById('panelGrid');
+if (panelGrid) {
+  for (let i = 0; i < 22; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'panel-cell' + (Math.random() > 0.3 ? ' active' : '');
+    panelGrid.appendChild(cell);
+  }
+  // Anima painéis aleatoriamente
+  setInterval(() => {
+    const cells = panelGrid.querySelectorAll('.panel-cell');
+    const randomCell = cells[Math.floor(Math.random() * cells.length)];
+    randomCell.classList.toggle('active');
+  }, 800);
+}
+
+// ── Grade de painéis no diagrama Hub ──
+const painelDiagram = document.getElementById('painelDiagram');
+if (painelDiagram) {
+  for (let i = 0; i < 22; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'painel-cell';
+    cell.title = `Painel ${i + 1} — 550 Wp`;
+    painelDiagram.appendChild(cell);
+  }
+  // Acende painéis sequencialmente
+  let idx = 0;
+  const cells = painelDiagram.querySelectorAll('.painel-cell');
+  const lightInterval = setInterval(() => {
+    if (idx < cells.length) {
+      cells[idx].style.background = 'rgba(244,168,35,0.7)';
+      idx++;
+    } else {
+      clearInterval(lightInterval);
+    }
+  }, 150);
+}
+
+// ── Animação dos steps ──
+const stepsContainer = document.getElementById('stepsContainer');
+const stepsLineFill = document.getElementById('stepsLineFill');
+
+if (stepsContainer) {
+  const stepsObserver = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting) {
+      const steps = stepsContainer.querySelectorAll('.step-item');
+      let delay = 0;
+      steps.forEach((step) => {
+        setTimeout(() => {
+          step.classList.add('active');
+        }, delay);
+        delay += 300;
+      });
+      if (stepsLineFill) {
+        setTimeout(() => {
+          stepsLineFill.style.width = '100%';
+        }, 200);
+      }
+      stepsObserver.disconnect();
+    }
+  }, { threshold: 0.3 });
+  stepsObserver.observe(stepsContainer);
+}
+
+// ── Scroll suave para links da nav ──
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    e.preventDefault();
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) {
+      const offset = 70;
+      const targetPos = target.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top: targetPos, behavior: 'smooth' });
+    }
+  });
+});
+
+// ── Sistema de Login Obrigatório ──
+const USUARIOS = { 'ADM': { senha: '1234', nome: 'Administrador' } };
+
+// Bloqueia o conteúdo até login
+const siteContent = document.getElementById('site-content');
+siteContent.style.display = 'none';
+document.getElementById('site-content-nav').style.display = 'none';
+
+// Abre modal automaticamente ao carregar
+window.addEventListener('load', function() {
+  const modal = document.getElementById('modal-login');
+  modal.style.display = 'flex';
+  document.getElementById('input-login').focus();
+});
+
+function mostrarAba(aba) {
+  const isLogin = aba === 'login';
+  document.getElementById('aba-login').style.display = isLogin ? 'block' : 'none';
+  document.getElementById('aba-criar').style.display = isLogin ? 'none' : 'block';
+  document.getElementById('tab-btn-login').style.background = isLogin ? 'var(--verde)' : 'transparent';
+  document.getElementById('tab-btn-login').style.color = isLogin ? 'white' : 'var(--cinza)';
+  document.getElementById('tab-btn-criar').style.background = isLogin ? 'transparent' : 'var(--verde)';
+  document.getElementById('tab-btn-criar').style.color = isLogin ? 'var(--cinza)' : 'white';
+  document.getElementById('login-erro').style.display = 'none';
+  document.getElementById('criar-erro').style.display = 'none';
+  document.getElementById('criar-ok').style.display = 'none';
+  if (!isLogin) setTimeout(() => document.getElementById('novo-nome').focus(), 50);
+  else setTimeout(() => document.getElementById('input-login').focus(), 50);
+}
+
+function criarConta() {
+  const nome = document.getElementById('novo-nome').value.trim();
+  const login = document.getElementById('novo-login').value.trim().toUpperCase();
+  const senha = document.getElementById('novo-senha').value;
+  const senha2 = document.getElementById('novo-senha2').value;
+  const erro = document.getElementById('criar-erro');
+  const ok = document.getElementById('criar-ok');
+
+  erro.style.display = 'none';
+  ok.style.display = 'none';
+
+  if (!nome || !login || !senha || !senha2) {
+    erro.textContent = '⚠️ Preencha todos os campos.';
+    erro.style.display = 'block'; return;
+  }
+  if (login.length < 3) {
+    erro.textContent = '⚠️ O usuário deve ter ao menos 3 caracteres.';
+    erro.style.display = 'block'; return;
+  }
+  if (USUARIOS[login]) {
+    erro.textContent = '❌ Este usuário já existe.';
+    erro.style.display = 'block'; return;
+  }
+  if (senha.length < 4) {
+    erro.textContent = '⚠️ A senha deve ter ao menos 4 caracteres.';
+    erro.style.display = 'block'; return;
+  }
+  if (senha !== senha2) {
+    erro.textContent = '❌ As senhas não coincidem.';
+    erro.style.display = 'block'; return;
+  }
+
+  USUARIOS[login] = { senha: senha, nome: nome };
+  ok.textContent = '✅ Conta criada! Faça login com seu usuário.';
+  ok.style.display = 'block';
+  document.getElementById('novo-nome').value = '';
+  document.getElementById('novo-login').value = '';
+  document.getElementById('novo-senha').value = '';
+  document.getElementById('novo-senha2').value = '';
+  setTimeout(() => mostrarAba('login'), 1800);
+}
+
+function abrirLogin() {
+  const modal = document.getElementById('modal-login');
+  modal.style.display = 'flex';
+  mostrarAba('login');
+}
+
+function fecharLogin() {
+  if (document.getElementById('user-info').style.display !== 'none') {
+    document.getElementById('modal-login').style.display = 'none';
+  }
+}
+
+function tentarLogin() {
+  const login = document.getElementById('input-login').value.trim().toUpperCase();
+  const senha = document.getElementById('input-senha').value;
+  const erro = document.getElementById('login-erro');
+
+  if (USUARIOS[login] && USUARIOS[login].senha === senha) {
+    erro.style.display = 'none';
+    document.getElementById('modal-login').style.display = 'none';
+    document.getElementById('site-content').style.display = 'block';
+    document.getElementById('site-content-nav').style.display = 'block';
+    definirUsuarioLogado(USUARIOS[login].nome);
+  } else {
+    erro.style.display = 'block';
+    document.getElementById('input-senha').value = '';
+    document.getElementById('input-senha').focus();
+    const box = erro.closest('div').parentElement;
+    box.style.animation = 'shake 0.4s ease';
+    setTimeout(() => box.style.animation = '', 400);
+  }
+}
+
+function definirUsuarioLogado(nome) {
+  document.getElementById('btn-abrir-login').style.display = 'none';
+  const ui = document.getElementById('user-info');
+  ui.style.display = 'flex';
+  document.getElementById('user-name').textContent = nome;
+  document.getElementById('user-avatar').textContent = nome.charAt(0).toUpperCase();
+  // Drawer mobile
+  const dl = document.getElementById('drawer-logado');
+  if (dl) {
+    dl.style.display = 'flex';
+    document.getElementById('drawer-avatar').textContent = nome.charAt(0).toUpperCase();
+    document.getElementById('drawer-nome').textContent = nome;
+  }
+}
+
+function logout() {
+  document.getElementById('user-info').style.display = 'none';
+  document.getElementById('btn-abrir-login').style.display = 'block';
+  const dl = document.getElementById('drawer-logado');
+  if (dl) dl.style.display = 'none';
+  fecharDrawer();
+  document.getElementById('site-content').style.display = 'none';
+  document.getElementById('site-content-nav').style.display = 'none';
+  abrirLogin();
+}
+
+// ── Menu hambúrguer ──
+function toggleDrawer() {
+  const drawer = document.getElementById('nav-drawer');
+  const btn = document.getElementById('nav-hamburger');
+  const aberto = drawer.classList.toggle('aberto');
+  btn.classList.toggle('aberto', aberto);
+}
+
+function fecharDrawer() {
+  document.getElementById('nav-drawer').classList.remove('aberto');
+  document.getElementById('nav-hamburger').classList.remove('aberto');
+}
+
+// Impede fechar o modal clicando fora enquanto não estiver logado
+document.getElementById('modal-login').addEventListener('click', function(e) {
+  if (e.target === this && document.getElementById('user-info').style.display !== 'none') {
+    fecharLogin();
+  }
+});
+
+// ── Hover interativo nos scooter slots ──
+document.querySelectorAll('.scooter-slot').forEach(slot => {
+  slot.addEventListener('mouseenter', function() {
+    this.style.transform = 'scale(1.15) rotate(-5deg)';
+  });
+  slot.addEventListener('mouseleave', function() {
+    this.style.transform = 'scale(1) rotate(0deg)';
+  });
+});
+
+// ── Contadores animados nas stats do hero ──
+function animateCounter(el, target, suffix = '') {
+  const duration = 1500;
+  const start = performance.now();
+  const isDecimal = target.toString().includes('.');
+
+  function update(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = isDecimal
+      ? (parseFloat(target) * eased).toFixed(1)
+      : Math.floor(parseFloat(target) * eased);
+    el.textContent = current + suffix;
+    if (progress < 1) requestAnimationFrame(update);
+    else el.textContent = target + suffix;
+  }
+  requestAnimationFrame(update);
+}
+
+const statsObserver = new IntersectionObserver((entries) => {
+  if (entries[0].isIntersecting) {
+    const statNums = document.querySelectorAll('.hero-stat-num');
+    const targets = ['55', '12', '24'];
+    const suffixes = ['m²', 'kWp', ''];
+    statNums.forEach((el, i) => {
+      animateCounter(el, targets[i], suffixes[i]);
+    });
+    statsObserver.disconnect();
+  }
+}, { threshold: 0.5 });
+
+const statsEl = document.querySelector('.hero-stats');
+if (statsEl) statsObserver.observe(statsEl);
+
+// ── Leitor QR Code ──
+let qrStream = null;
+let qrInterval = null;
+let qrResultado = '';
+
+async function iniciarScanner() {
+  document.getElementById('qr-idle').style.display = 'none';
+  document.getElementById('qr-scanner').style.display = 'block';
+  document.getElementById('qr-resultado').style.display = 'none';
+  document.getElementById('qr-erro').style.display = 'none';
+
+  try {
+    qrStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+    });
+    const video = document.getElementById('qr-video');
+    video.srcObject = qrStream;
+    await video.play();
+
+    // Usar BarcodeDetector se disponível
+    if ('BarcodeDetector' in window) {
+      const detector = new BarcodeDetector({ formats: ['qr_code'] });
+      qrInterval = setInterval(async () => {
+        try {
+          const codes = await detector.detect(video);
+          if (codes.length > 0) {
+            mostrarResultadoQR(codes[0].rawValue);
+          }
+        } catch(e) {}
+      }, 400);
+    } else {
+      // Fallback: canvas + jsQR via CDN
+      const script = document.createElement('script');
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js';
+      script.onload = () => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        qrInterval = setInterval(() => {
+          if (video.readyState === video.HAVE_ENOUGH_DATA) {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0);
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imageData.data, imageData.width, imageData.height);
+            if (code) mostrarResultadoQR(code.data);
+          }
+        }, 400);
+      };
+      document.head.appendChild(script);
+    }
+  } catch(err) {
+    pararScanner();
+    document.getElementById('qr-scanner').style.display = 'none';
+    document.getElementById('qr-erro').style.display = 'block';
+    const msg = err.name === 'NotAllowedError'
+      ? 'Permissão negada. Permita o acesso à câmera nas configurações do navegador.'
+      : 'Não foi possível acessar a câmera. Verifique se seu dispositivo possui câmera disponível.';
+    document.getElementById('qr-erro-msg').textContent = msg;
+  }
+}
+
+function mostrarResultadoQR(texto) {
+  pararScanner(false);
+  qrResultado = texto;
+  document.getElementById('qr-scanner').style.display = 'none';
+  document.getElementById('qr-resultado').style.display = 'block';
+
+  // Detectar tipo de conteúdo
+  let icone = '✅', titulo = 'QR Code lido!';
+  if (texto.startsWith('http://') || texto.startsWith('https://')) {
+    icone = '🔗'; titulo = 'Link detectado';
+  } else if (texto.toLowerCase().includes('patinete') || texto.toLowerCase().includes('pat')) {
+    icone = '🛴'; titulo = 'Patinete identificado';
+  } else if (texto.toLowerCase().includes('estacao') || texto.toLowerCase().includes('estação')) {
+    icone = '⚡'; titulo = 'Estação identificada';
+  }
+
+  document.getElementById('qr-result-icon').textContent = icone;
+  document.getElementById('qr-result-titulo').textContent = titulo;
+  document.getElementById('qr-result-texto').textContent = texto;
+  document.getElementById('btn-copiar').textContent = '📋 Copiar';
+}
+
+function pararScanner(resetUI = true) {
+  if (qrInterval) { clearInterval(qrInterval); qrInterval = null; }
+  if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
+  if (resetUI) reiniciarScanner();
+}
+
+function reiniciarScanner() {
+  if (qrInterval) { clearInterval(qrInterval); qrInterval = null; }
+  if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
+  document.getElementById('qr-idle').style.display = 'block';
+  document.getElementById('qr-scanner').style.display = 'none';
+  document.getElementById('qr-resultado').style.display = 'none';
+  document.getElementById('qr-erro').style.display = 'none';
+}
+
+function copiarResultado() {
+  if (!qrResultado) return;
+  navigator.clipboard.writeText(qrResultado).then(() => {
+    const btn = document.getElementById('btn-copiar');
+    btn.textContent = '✅ Copiado!';
+    setTimeout(() => btn.textContent = '📋 Copiar', 2000);
+  }).catch(() => {
+    const btn = document.getElementById('btn-copiar');
+    btn.textContent = '❌ Erro ao copiar';
+    setTimeout(() => btn.textContent = '📋 Copiar', 2000);
+  });
+}
+</script>
+
+</body>
+</html>
